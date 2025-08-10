@@ -1,0 +1,41 @@
+<div x-data="() => {
+    const url = new URL(window.location.href);
+    const limit = url.searchParams.get('limit');
+    return {
+      selectedLabel: limit,
+      selectOption(option) {
+        this.selectedLabel = option;
+        this.setLimitParam(option);
+        toggleModal('limit', false);
+      },
+      setLimitParam(value) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('limit', value);
+        window.location.href = url;
+      }
+    };
+  }" class="flex gap-2">
+
+  <div class="flex items-center gap-6">
+    <span>عرض :</span>
+  </div>
+
+  <div class="relative md:min-w-[106px] dropdown">
+    <div @click="toggleModal('limit')" class="dropdown-selected flex justify-between items-center rounded-full md:gap-4 gap-5 px-3 md:py-2 py-1 border border-gray-300 cursor-pointer bg-white">
+      <span x-text="selectedLabel || 'عرض'"></span>
+      <i :class="{'rotate-180': modal.type === 'limit' && modal.open}" class="fi fi-rr-angle-small-down transition-all duration-300"></i>
+    </div>
+
+    <ul x-show="modal.type === 'limit' && modal.open"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 transform -translate-y-2"
+        x-transition:enter-end="opacity-100 transform translate-y-0"
+        @click.away="toggleModal('limit', false)"
+        @keydown.escape.window="toggleModal('limit', false)"
+        class="dropdown-options absolute w-full top-full right-0 mt-1 border border-gray-300 rounded-lg bg-white shadow-md z-10 list-none p-0">
+      <template x-for="option in [10, 20, 30]" :key="option">
+        <li @click="selectOption(option)" class="px-3 py-2 cursor-pointer hover:bg-gray-100" x-text="option"></li>
+      </template>
+    </ul>
+  </div>
+</div>

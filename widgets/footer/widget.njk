@@ -1,0 +1,155 @@
+<footer class="px-3 md:px-10 py-4 bg-gray-50 w-full pb-[40px] md:pb-4 mt-10">
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+    <div class="flex flex-col lg:flex-row gap-4 lg:gap-20">
+
+      <!-- لوجو + تواصل -->
+      <div class="flex md:flex-col lg:flex-row">
+        <div class="flex flex-col gap-10">
+          <!-- Logo -->
+          {% if globals.app.logo.fileUrl %}
+          <img src="{{ globals.app.logo.fileUrl }}" alt="{{ globals.app.name }}" class="max-w-[100px] object-contain">
+          {% else %}
+          <div class="max-w-[100px] font-bold">{{ globals.app.name }}</div>
+          {% endif %}
+
+          <!-- Contact + store badges -->
+          <div class="social-links font-bold flex flex-col gap-2">
+            {% if footer.data.contact_phone %}
+            <div class="flex items-center gap-2">
+              <span class="text-sm">
+                <i class="fi fi-rr-phone-flip"></i>
+              </span>
+              <p>الخط الساخن:
+                <a href="tel:{{ footer.data.contact_phone }}"><span>{{ footer.data.contact_phone }}</span></a>
+              </p>
+            </div>
+            {% endif %}
+            {% if footer.data.email %}
+            <div class="flex items-center gap-2">
+              <span>
+                <i class="fi fi-rr-envelope"></i>
+              </span>
+              <p>
+                <a href="mailto:{{ footer.data.email }}">{{ footer.data.email }}</a>
+              </p>
+            </div>
+            {% endif %}
+
+
+
+            <div class="flex gap-3 items-center flex-wrap pt-10">
+              {% if footer.data.app_store_badge %}
+              <div>
+                <a href="{{ footer.data.app_store_badge.url | default('#') }}">
+                  <img src="{{ footer.data.app_store_badge.imageUrl }}" alt="App Store" class="max-w-[120px]">
+                </a>
+              </div>
+              {% else %}
+              <div>
+                <img src="./imgs/social/App_s.avif" alt="" class="max-w-[120px]">
+              </div>
+              {% endif %}
+
+              {% if footer.data.play_store_badge %}
+              <div>
+                <a href="{{ footer.data.play_store_badge.url | default('#') }}">
+                  <img src="{{ footer.data.play_store_badge.imageUrl }}" alt="Google Play" class="max-w-[120px]">
+                </a>
+              </div>
+              {% else %}
+              <div>
+                <img src="./imgs/social/Android.avif" alt="" class="max-w-[120px]">
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- روابط سريعة (ديسكتوب) -->
+      <div class="font-bold text-lg hidden md:block">
+        <h3>روابط سريعة</h3>
+        {% for item in footer.data.footer_menu %}
+        <p><a href="{{ item.url | default('#') }}">{{ item.title | default('لا يوجد عنوان') }}</a></p>
+        {% endfor %}
+      </div>
+
+      <!-- روابط سريعة (موبايل Accordion) -->
+      <div class="border-b pb-2 font-bold md:hidden">
+        <div @click="toggleModal('links')" class="ftr-sm-btn flex justify-between items-center cursor-pointer">
+          <h1>روابط سريعة</h1>
+          <span><i :class="modal.type === 'links' ? 'rotate-180' : ''"
+              class="ftr-sm-icon fi fi-rr-angle-small-down"></i></span>
+        </div>
+
+        <div x-cloak x-transition:enter="duration-300 ease-out" x-transition:enter-start="opacity-0 -translate-y-4"
+          x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="duration-200 ease-in"
+          x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-4"
+          x-show="modal.open && modal.type === 'links'"
+          class="footer-submenu overflow-hidden  duration-500 ease-in-out bg-gray-50 px-2">
+          {% for item in footer.data.footer_menu %}
+          <p><a href="{{ item.url | default('#') }}">{{ item.title | default('لا يوجد عنوان') }}</a></p>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-10">
+      <div class="font-bold text-lg hidden md:block">
+        <h3>الشروط والاحكام</h3>
+        {% for item in footer.data.policies_menu %}
+        <p><a href="{{ item.url | default('#') }}">{{ item.title | default('بند') }}</a></p>
+        {% endfor %}
+      </div>
+
+      <div class="border-b pb-2 md:hidden font-bold">
+        <div @click="toggleModal('policies')" class="ftr-sm-btn flex justify-between items-center cursor-pointer">
+          <h1>اللوائح والسياسات</h1>
+          <span>
+            <i class="ftr-sm-icon fi fi-rr-angle-small-down" :class="modal.type === 'policies' ? 'rotate-180' : ''"></i>
+          </span>
+        </div>
+
+        <div x-cloak x-show="modal.open && modal.type === 'policies'" x-transition:enter="duration-300 ease-out"
+          x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
+          x-transition:leave="duration-200 ease-in" x-transition:leave-start="opacity-100 translate-y-0"
+          x-transition:leave-end="opacity-0 -translate-y-4" class="footer-submenu overflow-hidden bg-gray-50 px-2"
+          :style="openPolicies ? 'max-height:600px' : 'max-height:0'">
+          {% for item in footer.data.policies_menu %}
+          <p><a href="{{ item.url | default('#') }}">{{ item.title | default('بند') }}</a></p>
+          {% endfor %}
+        </div>
+      </div>
+
+
+      <div class="font-bold flex flex-col gap-2">
+        <h3>النشرة الاخبارية</h3>
+        <div>
+          <p>{{ footer.data.newsletter_text | default('ادخل بريدك الالكتروني لتلقي العروض اليومية') }}</p>
+          <form method="post" action="{{ footer.data.newsletter_action | default('#') }}" class="flex flex-col gap-2">
+            <input name="email" type="email" placeholder="ادخل البريد الالكتروني"
+              class="py-2 px-2 max-w-[350px] bg-white border rounded-md" required>
+            <button type="submit"
+              class="bg-black text-white font-bold h-[35px] w-[60px] flex items-center justify-center rounded-md">
+              اشترك
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+<div class="py-3 bg-white text-center text-black">
+  <div class="flex items-center justify-center gap-2">
+    <span class="">
+      <svg width="36" height="20" viewBox="0 0 36 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M35.3383 6.75784C35.7495 5.11411 35.3696 3.41383 34.277 2.09809C33.1884 0.767269 31.5711 0.0170332 29.8206 0.0170332H12.7662C12.03 0.0170332 11.4112 0.556147 11.3682 1.24983C11.3368 2.00007 11.9556 2.61081 12.7231 2.61081H29.8049C30.7174 2.61081 31.5711 3.00667 32.1428 3.70035C32.7185 4.39404 32.9064 5.28753 32.7028 6.13579L30.8505 13.5024V13.559C30.7918 13.7588 30.5411 13.8266 30.3806 13.6721L28.6888 12.0434C28.1602 11.5345 27.3065 11.5345 26.7778 12.0434C26.2491 12.5524 26.2491 13.3742 26.7778 13.8832L28.1758 15.2291C28.3521 15.3987 28.2346 15.6815 27.984 15.6815H16.0087C14.6537 15.6815 13.4789 14.8031 13.1382 13.5552L10.5341 4.06604C9.87224 1.67208 7.62052 0.00195312 5.04767 0.00195312H1.89917C1.16295 0.00195312 0.544216 0.541067 0.501139 1.24983C0.469811 2.00007 1.08855 2.61081 1.8561 2.61081H5.03592C6.39088 2.61081 7.56569 3.48923 7.90639 4.73711L10.5106 14.2263C11.1724 16.6202 13.4241 18.2904 15.9969 18.2904H27.9722C28.8102 18.2904 29.6209 18.1207 30.3414 17.7927C30.549 17.706 30.7957 17.7512 30.9445 17.9058L32.7263 19.6212C32.9926 19.8775 33.3294 20.002 33.6818 20.002C34.0343 20.002 34.375 19.8738 34.6373 19.6212C35.166 19.1122 35.166 18.2904 34.6373 17.7814L32.9887 16.1942C32.8125 16.0246 32.7811 15.7682 32.8986 15.5571C33.1649 15.1198 33.3685 14.6372 33.486 14.1282L35.3383 6.76161V6.75784Z"
+          fill="#229799" />
+      </svg>
+    </span>
+    <span>مشغل بواسطة قمره</span>
+  </div>
+</div>

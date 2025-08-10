@@ -1,0 +1,21 @@
+{
+  "max": {
+    "type": "number",
+    "label": "Maximum Number of Metadata Entries",
+    "default": 100
+  },
+  "navbar_text": {
+    "type": "text",
+    "label": "Metadata Schema Name",
+    "default": "احصل على توصيل مجاني للمنزل (عند الطلب بأكثر من 1000 جنية مصرى)"
+  },
+  "email": {
+    "type": "text",
+    "label": "Email"
+  },
+  "showTopHeader": {
+    "type": "boolean",
+    "label": "Show Top Header",
+    "default": true
+  }
+}

@@ -1,0 +1,35 @@
+<div  class="flex  w-full h-full  justify-center z-30 items-center">
+    <div class="relative w-10 h-10">
+        <div class="absolute border-[3px] border-primary border-t-transparent w-10 h-10 rounded-full animate-spin"></div>
+        <div class="absolute border-2 border-primary border-t-transparent w-8 h-8 rounded-full animate-spin reverse-spin top-1 left-1"></div>
+    </div>
+</div>
+
+<style>
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes reverse-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+.reverse-spin {
+    animation: reverse-spin 1s linear infinite;
+}
+</style>
+

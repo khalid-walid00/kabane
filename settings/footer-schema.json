@@ -1,0 +1,57 @@
+{
+  "company_description": {
+    "type": "textarea",
+    "label": "وصف الشركة",
+    "default": "نحن شركة متخصصة في [مجال الشركة]، نقدم لك أفضل المنتجات والخدمات بجودة عالية."
+  },
+  "footer_menu": {
+    "type": "menu",
+    "label": "القائمة السفلية",
+    "default": "header"
+  },
+  "contact_phone": {
+    "type": "text",
+    "label": "رقم الهاتف",
+    "default": ""
+  },
+  "contact_location": {
+    "type": "text",
+    "label": "العنوان",
+    "default": ""
+  },
+  "email": {
+    "type": "text",
+    "label": "البريد الإلكتروني",
+    "default": ""
+  },
+  "facebook_link": {
+    "type": "url",
+    "label": "رابط فيسبوك",
+    "default": ""
+  },
+  "x_link": {
+    "type": "url",
+    "label": "رابط X (تويتر سابقًا)",
+    "default": ""
+  },
+  "instagram_link": {
+    "type": "url",
+    "label": "رابط انستجرام",
+    "default": ""
+  },
+  "p_link": {
+    "type": "url",
+    "label": "رابط P",
+    "default": ""
+  },
+  "powered_text": {
+    "type": "text",
+    "label": "نص المشغل",
+    "default": "مشغل بواسطة قمره"
+  },
+  "powered_logo": {
+    "type": "image",
+    "label": "لوجو المشغل",
+    "default": "/assets/logo/qumra.svg"
+  }
+}

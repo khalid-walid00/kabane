@@ -1,0 +1,26 @@
+{
+  "name": "Hero Banner",
+  "description": "قسم البانر الرئيسي الذي يحتوي على عنوان وصورة وزر",
+  "data": {
+    "title": {
+      "type": "string",
+      "label": "العنوان الرئيسي",
+      "default": "مرحبًا بك في متجرنا"
+    },
+    "description": {
+      "type": "string",
+      "label": "الوصف",
+      "default": "اكتشف مجموعة مختارة من الهواتف، اللابتوبات، السماعات، والإكسسوارات – مع شحن سريع وضمان حقيقي"
+    },
+    "link":{
+      "type": "string",
+      "label": "رابط الزر",
+      "default": "/latest"
+    },
+    "image":{
+      "type": "string",
+      "label": "صورة البانر",
+      "default": "/assets/images/banner.jpg"
+    }
+  }
+}

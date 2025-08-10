@@ -1,0 +1,31 @@
+{
+  "name": "product",
+  "description": "بيانات المنتج",
+  "data": {
+    "title": {
+      "type": "text",
+      "label": "العنوان الرئيسي",
+      "default": "مرحبًا بك في متجرنا"
+    },
+    "subtitle": {
+      "type": "text",
+      "label": "الوصف الفرعي",
+      "default": "أفضل المنتجات في مكان واحد"
+    },
+    "image": {
+      "type": "image",
+      "label": "صورة البانر",
+      "default": "/assets/images/banner.jpg"
+    },
+    "button_text": {
+      "type": "text",
+      "label": "نص الزر",
+      "default": "تسوق الآن"
+    },
+    "button_link": {
+      "type": "url",
+      "label": "رابط الزر",
+      "default": "/collections/all"
+    }
+  }
+}

@@ -1,0 +1,318 @@
+<div class="relative grid gap-3  overflow-hidden group" x-data='xDataproduct({{ data | dump | safe }})'>
+
+    <div class="overflow-hidden relative">
+        <div class="relative ">
+            <a href="/product/{{ data.product.slug }}">
+                <img src={{data.product.images[0].fileUrl | default('https://placehold.co/600x400/orange/white')}}
+                    class="w-full h-[180px] object-cover group-hover:opacity-0 duration-150 transition-all ease-in-out main" />
+
+                <img src={{data.product.images[1].fileUrl | default(data.product.images[0].fileUrl)}}
+                    class="w-full h-[180px] object-cover absolute inset-0 opacity-0 group-hover:opacity-100  duration-150 transition-all ease-in-out" />
+
+            </a>
+            {% if context.product.pricing.compareAtPrice > 0 %}
+
+            <span class="absolute top-2 left-2 bg-[#e52a3b] text-white px-2 rounded-xl z-[30]">
+
+                {% if context.product.pricing.discount.discountType == 'percentage' %}
+                {{ context.product.pricing.compareAtPrice }}%
+                {% else %}
+                {{ context.product.pricing.compareAtPrice }}
+                {{ globals.app.generalSettings.currency.currencySymbol }}
+                {% endif %}
+            </span>
+            {% endif %}
+        </div>
+        {# {% if data.showModal == false %} #}
+        <template x-if="!/^\/product\/.+/.test(decodeURIComponent(location.pathname))">
+            <div class="absolute top-full right-[45%] group-hover:top-[70%] flex gap-2 transition-all duration-300">
+                <span @click="toggleProductModal('productDetails',true)"
+                    class="details-preview-btn cursor-pointer bg-black/90 text-white flex items-center justify-center w-[35px] h-[35px] rounded-md">
+                    <i class="fi fi-rr-search-heart"></i>
+                </span>
+            </div>
+        </template>
+
+        {# {% endif %} #}
+    </div>
+
+    <div class="text-center flex-1 font-bold text-slate-800 flex flex-col gap-2">
+        <a href="/product/{{ data.product.slug }}" class="flex flex-col gap-2">
+            <div class="hover:text-[#e52a3b] transition-all text-lg">{{data.product.title}}</div>
+            <div class="flex justify-center gap-2 flex-1">
+
+                <span class="text-[#e52a3b]">{{data.product.pricing.price | default(data.product.pricing.price)}}{{
+                    globals.app.generalSettings.currency.currencySymbol}}</span>
+                {% if data.product.pricing.compareAtPrice > 0 %}
+                <span class="line-through">
+                    {{data.product.pricing.compareAtPrice}}
+                    {{globals.app.generalSettings.currency.currencySymbol}}
+                </span>
+                {% endif %}
+            </div>
+        </a>
+        <div>
+            <button @click="toggleProductModal('productView',true)"
+                class="quicklook-btn bg-[#e52a3b] text-white px-2 py-1 rounded-md hover:bg-black  transition-colors">نظرة
+                سريعة</button>
+        </div>
+    </div>
+
+    <div x-cloak x-show="ProductModal.open && ProductModal.type === 'productView'"
+        x-transition:enter="duration-300 ease-out" x-transition:enter-start="opacity-0 -translate-y-4"
+        x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="duration-200 ease-in"
+        x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-4"
+        class="absolute inset-0 bg-white/90 w-full h-full z-[48] transition-all duration-300">
+
+        <button class="absolute top-3 right-3 text-gray-600 hover:text-black"
+            @click="toggleProductModal('productView', false)">
+            <!-- أيقونة X -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+
+        <div class="flex flex-col items-center gap-4 h-full justify-center px-4 text-center">
+            <h1 class="text-xl font-bold" x-text="ProductModal.data?.title"></h1>
+
+            <div class="flex gap-2 items-center">
+                <span class="line-through md:text-lg font-bold" x-show="ProductModal.data?.pricing?.compareAtPrice"
+                    x-text="`${ProductModal.data?.pricing?.compareAtPrice} {{ globals.app.generalSettings.currency.currencySymbol }}`"></span>
+                <span class="text-[#e52a3b] md:text-2xl font-extrabold"
+                    x-text="`${ProductModal.data?.pricing?.price} {{ globals.app.generalSettings.currency.currencySymbol }}`"></span>
+            </div>
+
+            <div class="text-center flex flex-col gap-1" x-show="(ProductModal.data?.options||[]).length">
+                <p class="font-bold text-lg"><span class="text-[#e52a3b]">STYLE:</span></p>
+                <div class="flex gap-2 text-lg font-bold flex-wrap">
+                    <template x-for="opt in ProductModal.data.options" :key="opt._id">
+                        <template x-for="val in opt.values" :key="val._id">
+                            <button type="button" @click="selectOption(ProductModal.data, opt._id, val._id)" :class="[
+               'px-3 py-1 rounded-md border',
+               selectedOptions[opt._id]===val._id
+                 ? 'border-cyan-700 bg-cyan-50 text-cyan-800'
+                 : 'border-gray-300 text-gray-600 hover:bg-gray-100'
+             ]" x-text="val.label"></button>
+                        </template>
+                    </template>
+                </div>
+            </div>
+
+            <div>
+                <button class="bg-[#e52a3b] text-white px-3 py-1.5 rounded-md hover:bg-black font-bold"
+                    @click="addProductToCart(ProductModal.data._id, quantity, Object.values(selectedOptions))">
+                    اضافة الى السلة
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <div x-cloak x-show="ProductModal.open && ProductModal.type === 'productDetails'"
+        x-transition:enter="duration-300 ease-out" x-transition:enter-start="opacity-0 -translate-y-4"
+        x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="duration-200 ease-in"
+        x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-4"
+        class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-2 sm:p-4">
+
+        <form id="productForm" @submit.prevent="submitForm($event)"
+            class="bg-white rounded-xl w-full max-w-4xl p-4 sm:p-6 md:p-8 relative shadow-2xl flex flex-col gap-4 sm:gap-6 max-h-[90vh] overflow-y-auto"
+            @click.outside="toggleProductModal('productDetails',false)">
+
+            <button type="button" @click="toggleProductModal('productDetails',false)"
+                class="absolute top-3 left-3 text-gray-400 z-10 hover:text-gray-800 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+
+            <input type="hidden" name="product" :value="ProductModal.data?._id">
+            <input type="hidden" name="quantity" :value="quantity">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
+                <!-- صور -->
+                <div class="flex flex-col gap-3 sm:gap-4">
+                    <div class="overflow-hidden rounded-lg">
+                        <img :src="ProductModal.data?.images?.[0]?.fileUrl" alt="Product"
+                            class="w-full  md:h-[300px] h-[250px] object-cover transition-transform duration-300 hover:scale-105">
+                    </div>
+                    <a :href="`/product/${ProductModal.data?.slug}`"
+                        class="w-full bg-red-600 text-white text-sm sm:text-base font-bold py-2 sm:py-3 text-center rounded-lg hover:bg-red-700 transition-colors">
+                        المزيد من التفاصيل
+                    </a>
+                </div>
+
+                <!-- تفاصيل + اختيارات + كميّة -->
+                <div class="flex flex-col justify-between text-right gap-3 sm:gap-4">
+                    <div class="flex flex-col gap-2">
+                        <h2 class="text-xl sm:text-2xl md:text-3xl font-black text-gray-900"
+                            x-text="ProductModal.data?.title"></h2>
+
+                        <p class="text-xs sm:text-sm font-semibold"
+                            :class="ProductModal.data?.status !== 'draft' ? 'text-green-600' : 'text-amber-600'"
+                            x-text="ProductModal.data?.status !== 'draft' ? 'متوفر في المعرض' : 'غير متوفر'"></p>
+
+                        <!-- السعر -->
+                        <div class="flex items-baseline gap-2 sm:gap-3">
+                            <div class="flex items-center">
+                                <span class="text-xl sm:text-2xl md:text-3xl text-red-600 font-bold"
+                                    x-text="ProductModal.data?.pricing?.price"></span>
+                                <span class="text-red-600">&nbsp;{{ globals.app.generalSettings.currency.currencySymbol
+                                    }}</span>
+                            </div>
+                            <div x-show="ProductModal.data?.pricing?.compareAtPrice" class="flex items-center">
+                                <span class="text-base sm:text-lg md:text-xl line-through text-gray-400"
+                                    x-text="ProductModal.data?.pricing?.compareAtPrice"></span>
+                                <span class="text-gray-400">&nbsp;{{ globals.app.generalSettings.currency.currencySymbol
+                                    }}</span>
+                            </div>
+                        </div>
+
+                        <!-- الوصف -->
+                        <p x-show="ProductModal.data?.description" x-text="ProductModal.data?.description"
+                            class="text-gray-600 text-sm sm:text-base leading-relaxed"></p>
+                        <div class=" flex items-center gap-1">
+                            <span>الكمية المتوفرة</span>:
+                            <span x-text="ProductModal.data?.quantity || 0"></span>
+                        </div>
+                        <p x-show="!ProductModal.data?.description"
+                            class="text-gray-600 text-sm sm:text-base leading-relaxed">لا يوجد وصف لهذا المنتج</p>
+                    </div>
+
+                    <!-- الخيارات -->
+                    <div class="flex flex-col gap-2">
+                        <template x-if="(ProductModal.data?.options || []).length">
+                            <template x-for="opt in ProductModal.data.options" :key="opt._id">
+                                <div class="flex flex-col gap-1 sm:gap-2">
+                                    <div class="flex items-center gap-1">
+                                        <p class="font-bold text-sm sm:text-base" x-text="opt.name"></p>
+                                        :
+                                    </div>
+                                    <div class="flex gap-2 flex-wrap">
+                                        <template x-for="val in opt.values" :key="val._id">
+                                            <button type="button"
+                                                @click="selectOption(ProductModal.data, opt._id, val._id)" :class="[
+                       'py-1 sm:py-2 px-4 sm:px-6 rounded-md text-sm sm:text-base font-bold border',
+                       selectedOptions[opt._id] === val._id
+                         ? 'border-cyan-700 bg-cyan-50 text-cyan-800'
+                         : 'border-gray-300 text-gray-600 hover:bg-gray-100'
+                     ]">
+                                                <span x-text="val.label"></span>
+                                            </button>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </template>
+
+                        <!-- توليد inputs للخيارات المختارة -->
+                        <template x-for="val in Object.values(selectedOptions)" :key="val">
+                            <input type="hidden" name="options[]" :value="val">
+                        </template>
+
+                        <!-- الكمية + الأزرار -->
+                        <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+                            <div
+                                class="flex items-center h-full justify-between w-24 sm:w-28 bg-gray-100 rounded-lg border border-gray-200 md:p-1">
+                                <button type="button" @click="increaseCartItem()"
+                                    class="text-gray-600 hover:bg-gray-200 rounded-md w-8 h-8 flex items-center justify-center text-lg sm:text-2xl font-bold transition-colors">+</button>
+                                <span class="text-lg sm:text-xl font-bold text-gray-800"
+                                    x-text="productQuantity || 1"></span>
+                                <button type="button" @click="decreaseCartItem()"
+                                    class="text-gray-600 hover:bg-gray-200 rounded-md w-8 h-8 flex items-center justify-center text-lg sm:text-2xl font-bold transition-colors">-</button>
+                            </div>
+
+                            <button :disabled="!areOptionsSelected || loading.addToCart || loading.buyNow" name="addToCart" type="submit"
+                            class="flex-grow bg-gray-800 flex justify-center items-center text-white text-sm sm:text-base font-bold py-2 sm:py-3 rounded-lg hover:bg-black transition-colors">
+                            <span x-show="!loading.addToCart">
+                                أضف إلى السلة
+                            </span>
+                            <div x-show="loading.addToCart" class="w-6 h-6 flex border-2 !border-t-transparent border-primary rounded-full animate-spin">
+                            </div>
+                        </button>
+                            <button :disabled="loading.buyNow || loading.addToCart" name="buyNow" type="submit"
+                                class="flex-grow bg-[#e52a3b] flex justify-center items-center text-white text-sm sm:text-base font-bold py-2 sm:py-3 rounded-lg hover:bg-black transition-colors">
+                                <span x-show="!loading.buyNow">
+                                    اشتري الآن
+                                </span>
+                                <div x-show="loading.buyNow "
+                                    class="w-6 h-6 flex border-2 !border-t-transparent border-primary rounded-full animate-spin">
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+
+</div>
+{#
+{
+"_id": "6787cbc9acb23687774fc9ba",
+"app": "6786b189a50b21ed13baac70",
+"title": "مخدة الرضع Sleeping Baby",
+"slug": "مخدة-الرضع-sleeping-baby",
+"status": "active",
+"publishedAt": "2025-01-15T14:52:57.294Z",
+"images": [
+{
+"_id": "67ffd1927f7cd6da2de3bfde",
+"fileUrl": "https://cdn.qumra.cloud/o/100/6786b189a50b21ed13baac70/1736952777763-601549025.webp"
+},
+{
+"_id": "67ffd1927f7cd6da2de3bfdf",
+"fileUrl": "https://cdn.qumra.cloud/o/100/6786b189a50b21ed13baac70/1736952778622-78454602.webp"
+}
+],
+"collections": [
+{
+"_id": "6787aa82acb23687774f793c",
+"app": "6786b189a50b21ed13baac70",
+"title": "منتجات النوم والراحة",
+"slug": "منتجات-النوم-والراحة",
+"description": "منتجات مصممة لتوفير نوم مريح وآمن للأطفال، مما يضمن راحتهم وراحة الوالدين.",
+"operation": "manual",
+"deleted": false,
+"createdAt": "2025-01-15T12:30:58.980Z",
+"__v": 0,
+"updatedAt": "2025-07-29T11:59:19.411Z",
+"image": "6800722b50adbd3b975d178d"
+}
+],
+"quantity": 5,
+"deleted": false,
+"pricing": {
+"price": 329.99,
+"compareAtPrice": 429.99,
+"originalPrice": 0
+},
+"createdAt": "2025-01-15T14:52:57.294Z",
+"__v": 0,
+"updatedAt": "2025-08-09T06:47:45.087Z",
+"variantsCount": 2,
+"options": [
+{
+"_id": "6880e876ae40995cc07edc0c",
+"product": "6787cbc9acb23687774fc9ba",
+"name": "اللون",
+"type": "text",
+"createdAt": "2025-07-23T13:49:42.750Z",
+"updatedAt": "2025-07-23T13:55:41.106Z",
+"__v": 0
+},
+{
+"_id": "6880e880ae40995cc07edc20",
+"product": "6787cbc9acb23687774fc9ba",
+"name": "المقاس",
+"type": "text",
+"createdAt": "2025-07-23T13:49:52.156Z",
+"updatedAt": "2025-07-23T14:02:32.168Z",
+"__v": 0
+}
+]
+}#}

@@ -1,0 +1,15 @@
+<section class="product-listing" >
+  <div class="container flex-col gap-8 flex justify-center items-center w-full min-h-screen">
+    {% if context.products | length > 0 %}
+    <div class="lg:grid-cols-4 md:grid-cols-3 w-full grid-cols-2 grid" style=" gap: 24px; padding: 20px 0;">
+      {% for product in context.products %}
+      {%ui "product-card.njk" ,product=product ,showModal=true%}
+      {% endfor %}
+      
+    </div>
+    {%ui "pagination.njk" %}
+    {% else %}
+    {%ui "empty.njk" %}
+    {% endif %}
+  </div>
+</section>

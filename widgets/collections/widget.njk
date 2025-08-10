@@ -1,0 +1,28 @@
+<section class="product-listing">
+  <div class="container py-6 w-full flex justify-center items-center">
+    {% if context.collections | length > 0 %}
+    <div x-init="init()" class="flex flex-col min-h-screen justify-between w-full gap-4">
+      <div class="flex flex-col w-full gap-4">
+      <h2 class="text-4xl text-center font-bold text-primary">الاقسام</h2>
+      <div  class="grid   grid-cols-2 md:grid-cols-3 gap-[10px] md:gap-x-6 md:gap-y-8 transition-all duration-300">
+        {% for collection in context.collections %}
+        <a href="collection/{{ collection.slug }}"
+           class="relative group flex h-[200px] md:h-[300px] items-center justify-center bg-no-repeat bg-cover text-white text-2xl font-bold"
+           style="background-image: url('{{ collection.image.fileUrl }}');">
+           
+           <span class="absolute inset-0 bg-neutral-300 opacity-20  group-hover:bg-primary group-hover:opacity-60 transition-opacity duration-300"></span>
+      
+           <span class="relative z-10 text-center">{{ collection.title }}</span>
+        </a>
+      {% endfor %}
+      
+      </div>
+
+      {%ui "pagination.njk" %}
+    </div>
+  </div>
+    {% else %}
+    {%ui "empty.njk" %}
+    {% endif %}
+  </div>
+</section>

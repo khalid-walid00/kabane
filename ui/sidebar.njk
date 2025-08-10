@@ -1,0 +1,100 @@
+<div x-cloak x-show="modal.open && modal.type === 'sidebar'"
+  class="fixed inset-0 z-50 flex justify-end bg-black bg-opacity-50">
+
+  <div x-data="{
+        open: {}, // مفاتيح فتح/غلق كل عنصر بالمستوى الأول
+        openChild: {}, // مفاتيح للمستوى الثاني
+        toggle(i){ this.open[i] = !this.open[i]; },
+        toggleChild(key){ this.openChild[key] = !this.openChild[key]; }
+      }"
+    @click.away="toggleModal('sidebar', false)"
+    x-ref="cartPanel"
+    :class="modal.open && modal.type === 'sidebar' ? 'slide-in-right' : 'slide-out-right'"
+    x-show="modal.open && modal.type === 'sidebar'"
+    class="md:w-[360px] w-full xs:w-9/12 flex flex-col  bg-white h-screen relative z-50 ml-auto will-change-transform">
+
+    <!-- Header -->
+    <div class="flex justify-start items-center gap-2 p-2 border-b bg-[#f2f2f2]">
+      <button @click="toggleModal('sidebar', false)" class="text-red-500 hover:text-red-700 transition-colors" aria-label="إغلاق">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+            clip-rule="evenodd"></path>
+        </svg>
+      </button>
+      <h2 class="text-base font-semibold">القائمة</h2>
+    </div>
+
+    <ul class="text-gray-800 overflow-y-auto bg-white">
+      {% for item in data.menu %}
+        <li class="border-b">
+          <div class="flex items-center justify-between py-2 px-3">
+            <a href="{{ item.url | default('#') }}" class="hover:text-red-600 transition" @click="toggleModal('sidebar', false)">
+              {{ item.title | default('لا يوجد عنوان') }}
+            </a>
+
+            {% if item.children and item.children.length %}
+              <button class="sb-toggle-btn" @click.prevent="toggle({{ loop.index0 }})">
+                <i class="submenu-icon fi text-xs"
+                   :class="open[{{ loop.index0 }}] ? 'fi-rr-minus' : 'fi-rr-plus'"></i>
+              </button>
+            {% endif %}
+          </div>
+
+          {% if item.children and item.children.length %}
+          <ul class="submenu overflow-hidden transition-all duration-500 ease-in-out bg-gray-50 px-3 text-xs"
+              :style="open[{{ loop.index0 }}] ? 'max-height: 1000px' : 'max-height: 0'">
+
+            {% for child in item.children %}
+              <li class="py-1 border-b last:border-b-0">
+                <div class="flex items-center justify-between">
+                  <a href="{{ child.url | default('#') }}" class="hover:text-red-600 transition"
+                     @click="toggleModal('sidebar', false)">{{ child.title }}</a>
+
+                  {% if child.children and child.children.length %}
+                    {% set key = loop.parent.loop.index0 ~ '-' ~ loop.index0 %}
+                    <button class="sb-toggle-btn" @click.prevent="toggleChild('{{ key }}')">
+                      <i class="submenu-icon fi text-xs"
+                         :class="openChild['{{ key }}'] ? 'fi-rr-minus' : 'fi-rr-plus'"></i>
+                    </button>
+                  {% endif %}
+                </div>
+
+                {% if child.children and child.children.length %}
+                {% set key2 = loop.parent.loop.index0 ~ '-' ~ loop.index0 %}
+                <ul class="submenu overflow-hidden transition-all duration-500 ease-in-out pl-3 text-xs"
+                    :style="openChild['{{ key2 }}'] ? 'max-height: 800px' : 'max-height: 0'">
+                  {% for sub in child.children %}
+                    <li class="py-1">
+                      <a href="{{ sub.url | default('#') }}" class="hover:text-red-600 transition"
+                         @click="toggleModal('sidebar', false)">{{ sub.title }}</a>
+                    </li>
+                  {% endfor %}
+                </ul>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </li>
+      {% endfor %}
+
+      <!-- Static links at the end (optional) -->
+      <li class="border-b py-2 px-3">
+        <a href="./salesof.html" class="block hover:text-red-600 transition">خصومات</a>
+      </li>
+      <li class="border-b py-2 px-3">
+        <a href="./outlet.html" class="block hover:text-red-600 transition">outlet</a>
+      </li>
+
+      <!-- Auth state -->
+      <li class="py-2 px-3">
+        {% if globals.customer._id %}
+          <a class="logout block hover:text-red-600 transition cursor-pointer">تسجيل الخروج</a>
+        {% else %}
+          <a class="login block hover:text-red-600 transition cursor-pointer">تسجيل الدخول</a>
+        {% endif %}
+      </li>
+    </ul>
+  </div>
+</div>

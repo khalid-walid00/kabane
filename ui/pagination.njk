@@ -1,0 +1,59 @@
+<div class="flex items-center gap-2 justify-center">
+
+  {# السهم السابق #}
+  {% if context.pagination.currentPage > 1 %}
+    <a href="?page={{ context.pagination.currentPage - 1 }}"
+       class="cursor-pointer bg-white border border-gray-300 h-9 w-9 flex items-center justify-center rounded-full shadow-sm hover:bg-gray-100 transition">
+      <i class="fi fi-rr-angle-small-right text-gray-600"></i>
+    </a>
+  {% endif %}
+
+  {% set current = context.pagination.currentPage %}
+  {% set total = context.pagination.totalPages %}
+
+  {# الصفحة الأولى #}
+  <a href="?page=1"
+     class="h-9 w-9 flex items-center justify-center rounded-full border shadow-sm transition
+     {% if current == 1 %} bg-primary text-white border-primary shadow-md scale-110 {% else %} bg-white border-gray-300 hover:bg-gray-100 {% endif %}">
+    1
+  </a>
+
+  {# النقاط ... #}
+  {% if current > 4 %}
+    <span class="h-9 w-9 flex items-center justify-center text-gray-400 font-bold">...</span>
+  {% endif %}
+
+  {# الصفحات حول الصفحة الحالية #}
+  {% for page in range(current - 1, current + 2) %}
+    {% if page > 1 and page < total %}
+      <a href="?page={{ page }}"
+         class="h-9 w-9 flex items-center justify-center rounded-full border shadow-sm transition
+         {% if current == page %} bg-primary text-white border-primary shadow-md scale-110 {% else %} bg-white border-gray-300 hover:bg-gray-100 {% endif %}">
+        {{ page }}
+      </a>
+    {% endif %}
+  {% endfor %}
+
+  {# النقاط ... #}
+  {% if current < total - 2 %}
+    <span class="h-9 w-9 flex items-center justify-center text-gray-400 font-bold">...</span>
+  {% endif %}
+
+  {# الصفحة الأخيرة #}
+  {% if total > 1 %}
+    <a href="?page={{ total }}"
+       class="h-9 w-9 flex items-center justify-center rounded-full border shadow-sm transition
+       {% if current == total %} bg-primary text-white border-primary shadow-md scale-110 {% else %} bg-white border-gray-300 hover:bg-gray-100 {% endif %}">
+      {{ total }}
+    </a>
+  {% endif %}
+
+  {# السهم التالي #}
+  {% if current < total %}
+    <a href="?page={{ context.pagination.currentPage + 1 }}"
+       class="cursor-pointer bg-white border border-gray-300 h-9 w-9 flex items-center justify-center rounded-full shadow-sm hover:bg-gray-100 transition">
+      <i class="fi fi-rr-angle-small-left text-gray-600"></i>
+    </a>
+  {% endif %}
+
+</div>

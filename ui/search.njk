@@ -1,0 +1,30 @@
+<div x-cloak x-show="modal.open && modal.type === 'search'" x-transition
+    class="w-full bg-white fixed inset-0 h-1/4 z-50 transition-transform duration-300">
+    <div @click.away="toggleModal('sidebar', false)" x-ref="cartPanel"
+        class="flex flex-col items-center gap-3 px-3 justify-center pt-10">
+        <div class="w-full md:w-2/3 relative">
+            <button @click="toggleModal('search')" class="self-start text-3xl absolute top-[-20px] left-0">&times;</button>
+
+            <div class="w-full grid gap-3">
+                <h1 class="font-bold">
+                    عما تبحث؟
+                </h1>
+                <div
+                    class="flex items-center justify-between bg-white border-b py-2 pb-1 px-2 focus-within:border-[2px] focus-within:border-[#e52a3b]  focus-within:rounded-lg border-[#e52a3b]">
+                    <input
+                        type="text"
+                        placeholder="ابحث في عالمنا..."
+                        class="flex-1 outline-none bg-transparent"
+                        x-model="search"
+                        :value="window.__qumra__?.context.search?.q"
+                        @keydown.enter="setSearch(search)"
+                    />
+                    <button @click="setSearch(search)">
+                        <i class="fi fi-rr-search"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
